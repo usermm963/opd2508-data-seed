@@ -1,9 +1,20 @@
-# opd2508-data-seed
-
-Generate the UniXNU Data seed (data.dbr) on a GitHub macOS runner.
-
-1. Open the Actions tab.
-2. Select "make-data-seed", click "Run workflow".
-3. When it finishes, download the "data-seed" artifact (data.dbr).
-4. Keep data.dbr safe: it is the installation identity and must be reused.
-
+name: make-data-seed
+on:
+  workflow_dispatch:
+jobs:
+  seed:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Data seed
+        run: |
+          base64 -D -i seedkit.zip.b64 -o seedkit.zip
+          unzip -q seedkit.zip
+          sh seedkit/run-in-mac-vm.sh
+          cp seedkit/data.dbr ./data.dbr
+          shasum -a 256 data.dbr
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data-seed
+          path: data.dbr
+          retention-days: 7
